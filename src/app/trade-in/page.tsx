@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { RefreshCcw, CheckCircle, TrendingUp, Clock, DollarSign } from "lucide-react";
+import { RefreshCcw, CheckCircle, TrendingUp, Clock, DollarSign, Loader2 } from "lucide-react";
 import FaqSection, { type FaqItem } from "@/components/FaqSection";
+import FormError from "@/components/FormError";
+import { submitLead } from "@/lib/submitLead";
 
 const TRADEIN_FAQ: FaqItem[] = [
   {
@@ -30,6 +32,8 @@ const TRADEIN_FAQ: FaqItem[] = [
 export default function TradeInPage() {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     vin: "", year: "", make: "", model: "", trim: "",
     mileage: "", condition: "", accidents: "no",
@@ -41,7 +45,7 @@ export default function TradeInPage() {
     e.preventDefault();
     // Mock estimate based on year and condition
     const baseYear = parseInt(form.year) || 2018;
-    const age = 2024 - baseYear;
+    const age = Math.max(0, new Date().getFullYear() - baseYear);
     const conditionMultiplier = form.condition === "excellent" ? 1.1 : form.condition === "good" ? 1 : form.condition === "fair" ? 0.85 : 0.7;
     const base = Math.max(5000, 40000 - age * 3500);
     const low = Math.round(base * conditionMultiplier * 0.9 / 100) * 100;
@@ -50,9 +54,23 @@ export default function TradeInPage() {
     setStep(2);
   };
 
-  const handleStep2 = (e: React.FormEvent) => {
+  const handleStep2 = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    setLoading(true);
+    const err = await submitLead("tradein", {
+      name: form.name,
+      phone: form.phone,
+      email: form.email,
+      tradeVehicle: `${form.year} ${form.make} ${form.model} ${form.trim}`,
+      mileage: form.mileage,
+      condition: form.condition,
+      accidents: form.accidents,
+      estimate: estimate ? `$${estimate.low.toLocaleString()} – $${estimate.high.toLocaleString()}` : "",
+    });
+    setLoading(false);
+    if (err) setError(err);
+    else setSubmitted(true);
   };
 
   return (
@@ -125,7 +143,7 @@ export default function TradeInPage() {
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="text-gray-400 text-xs mb-1.5 block">Year *</label>
-                    <input required type="number" placeholder="2019" min="1990" max="2024"
+                    <input required type="number" placeholder="2019" min="1990" max={new Date().getFullYear() + 1}
                       value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })}
                       className="w-full bg-black border border-white/20 text-white rounded-lg px-3 py-2.5 text-sm focus:border-lime-500 focus:outline-none" />
                   </div>
@@ -225,14 +243,16 @@ export default function TradeInPage() {
                     className="w-full bg-black border border-white/20 text-white rounded-lg px-3 py-2.5 text-sm focus:border-lime-500 focus:outline-none" />
                 </div>
 
+                <FormError message={error} />
+
                 <div className="flex gap-3">
                   <button type="button" onClick={() => setStep(1)}
                     className="flex-1 border border-white/20 text-gray-400 font-medium py-3.5 rounded-xl hover:bg-white/5 transition-colors">
                     Back
                   </button>
-                  <button type="submit"
-                    className="flex-2 flex-grow bg-lime-500 hover:bg-lime-400 text-black font-bold py-3.5 rounded-xl transition-colors">
-                    Submit & Get Confirmed Offer
+                  <button type="submit" disabled={loading}
+                    className="flex-2 flex-grow flex items-center justify-center gap-2 bg-lime-500 hover:bg-lime-400 disabled:opacity-60 disabled:cursor-not-allowed text-black font-bold py-3.5 rounded-xl transition-colors">
+                    {loading ? <><Loader2 size={18} className="animate-spin" /> Sending...</> : "Submit & Get Confirmed Offer"}
                   </button>
                 </div>
               </form>

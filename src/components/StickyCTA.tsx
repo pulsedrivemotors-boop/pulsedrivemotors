@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { Phone, CreditCard, CalendarCheck } from "lucide-react";
+import { PHONE_PRIMARY } from "@/lib/contact";
 
 export default function StickyCTA() {
   return (
     <div className="sticky-cta bg-black/95 backdrop-blur-sm border-t border-lime-500/30 py-3 px-4 md:hidden">
       <div className="flex gap-2 max-w-sm mx-auto">
         <a
-          href="tel:8257477137"
+          href={PHONE_PRIMARY.href}
           className="flex-1 flex items-center justify-center gap-1.5 bg-lime-500 text-black font-bold text-sm py-2.5 rounded-lg"
         >
           <Phone size={16} /> Call Now

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, Shield, Award } from "lucide-react";
+import { PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact";
 
 export default function Footer() {
   return (
@@ -98,8 +99,8 @@ export default function Footer() {
               <li className="flex items-start gap-2">
                 <Phone size={16} className="text-lime-500 mt-0.5 flex-shrink-0" />
                 <div className="text-sm">
-                  <a href="tel:8257477137" className="text-gray-300 hover:text-lime-400 block transition-colors">403-477-3345</a>
-                  <a href="tel:8259625333" className="text-gray-400 hover:text-lime-400 block transition-colors">403-466-1136</a>
+                  <a href={PHONE_PRIMARY.href} className="text-gray-300 hover:text-lime-400 block transition-colors">{PHONE_PRIMARY.display}</a>
+                  <a href={PHONE_SECONDARY.href} className="text-gray-400 hover:text-lime-400 block transition-colors">{PHONE_SECONDARY.display}</a>
                 </div>
               </li>
               <li className="flex items-start gap-2">

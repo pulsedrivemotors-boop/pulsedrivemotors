@@ -240,38 +240,3 @@ export const PROVINCES = [
   { code: "SK", name: "Saskatchewan", gst: 5, pst: 6, hst: 0, total: 11 },
   { code: "YT", name: "Yukon", gst: 5, pst: 0, hst: 0, total: 5 },
 ];
-
-export const REVIEWS = [
-  {
-    id: "1",
-    name: "Michael Chen",
-    rating: 5,
-    date: "2024-01-20",
-    text: "Exceptional experience from start to finish. The team at Pulse Drive Motors was professional, transparent about pricing, and made the entire process stress-free. My CR-V runs perfectly!",
-    vehicle: "2022 Honda CR-V",
-  },
-  {
-    id: "2",
-    name: "Sarah Thompson",
-    rating: 5,
-    date: "2024-01-10",
-    text: "Best car buying experience I've ever had. No pressure sales tactics, honest pricing, and the financing team worked hard to get me the best rate. Highly recommend!",
-    vehicle: "2023 Toyota RAV4 Hybrid",
-  },
-  {
-    id: "3",
-    name: "James Okafor",
-    rating: 5,
-    date: "2023-12-28",
-    text: "Pulse Drive Motors hooked me up with a fantastic deal on my F-150. The CARFAX report gave me complete confidence. Will definitely be back for my next vehicle.",
-    vehicle: "2023 Ford F-150",
-  },
-  {
-    id: "4",
-    name: "Emily Rodriguez",
-    rating: 4,
-    date: "2023-12-15",
-    text: "Great selection of vehicles and knowledgeable staff. The financing calculator on their website was super helpful for planning my budget before I even came in.",
-    vehicle: "2022 Audi Q7",
-  },
-];

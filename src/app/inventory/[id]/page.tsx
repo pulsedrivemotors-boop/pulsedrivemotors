@@ -23,6 +23,7 @@ import {
   Award,
   Check,
 } from "lucide-react";
+import { PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -306,7 +307,7 @@ export default async function VehicleDetailPage({ params }: Props) {
             {/* CTA Buttons */}
             <div className="bg-gray-900 border border-white/10 rounded-xl p-5 space-y-3 sticky top-20">
               <a
-                href="tel:8257477137"
+                href={PHONE_PRIMARY.href}
                 className="w-full flex items-center justify-center gap-2 bg-lime-500 hover:bg-lime-400 text-black font-bold py-3.5 rounded-xl transition-colors"
               >
                 <Phone size={18} /> Call Now
@@ -342,11 +343,11 @@ export default async function VehicleDetailPage({ params }: Props) {
             <div className="bg-gray-900 border border-white/10 rounded-xl p-5">
               <h3 className="text-white font-semibold mb-3">Contact Dealer</h3>
               <div className="space-y-2 text-sm">
-                <a href="tel:8257477137" className="flex items-center gap-2 text-gray-300 hover:text-lime-400 transition-colors">
-                  <Phone size={14} className="text-lime-500" /> 403-477-3345
+                <a href={PHONE_PRIMARY.href} className="flex items-center gap-2 text-gray-300 hover:text-lime-400 transition-colors">
+                  <Phone size={14} className="text-lime-500" /> {PHONE_PRIMARY.display}
                 </a>
-                <a href="tel:8259625333" className="flex items-center gap-2 text-gray-300 hover:text-lime-400 transition-colors">
-                  <Phone size={14} className="text-lime-500" /> 403-466-1136
+                <a href={PHONE_SECONDARY.href} className="flex items-center gap-2 text-gray-300 hover:text-lime-400 transition-colors">
+                  <Phone size={14} className="text-lime-500" /> {PHONE_SECONDARY.display}
                 </a>
               </div>
             </div>

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import FinancingCalculator from "@/components/FinancingCalculator";
-import { CreditCard, Shield, Clock, CheckCircle, ChevronDown } from "lucide-react";
+import { CreditCard, Shield, Clock, CheckCircle, ChevronDown, Loader2 } from "lucide-react";
 import { PROVINCES } from "@/data/vehicles";
 import FaqSection, { type FaqItem } from "@/components/FaqSection";
+import FormError from "@/components/FormError";
+import { submitLead } from "@/lib/submitLead";
 
 const FINANCING_FAQ: FaqItem[] = [
   {
@@ -31,15 +33,31 @@ const FINANCING_FAQ: FaqItem[] = [
 
 export default function FinancingPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     firstName: "", lastName: "", email: "", phone: "",
     income: "", employment: "", downPayment: "", province: "AB",
     vehiclePrice: "", tradeIn: "", notes: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    setLoading(true);
+    const err = await submitLead("financing", {
+      name: `${form.firstName} ${form.lastName}`,
+      phone: form.phone,
+      email: form.email,
+      province: form.province,
+      income: form.income,
+      employment: form.employment,
+      downPayment: form.downPayment,
+      message: form.notes,
+    });
+    setLoading(false);
+    if (err) setError(err);
+    else setSubmitted(true);
   };
 
   return (
@@ -206,9 +224,11 @@ export default function FinancingPage() {
                         className="w-full bg-black border border-white/20 text-white rounded-lg px-3 py-2.5 text-sm focus:border-lime-500 focus:outline-none resize-none" />
                     </div>
 
-                    <button type="submit"
-                      className="w-full bg-lime-500 hover:bg-lime-400 text-black font-bold py-4 rounded-xl transition-colors text-base glow-pulse">
-                      Submit Application
+                    <FormError message={error} />
+
+                    <button type="submit" disabled={loading}
+                      className="w-full flex items-center justify-center gap-2 bg-lime-500 hover:bg-lime-400 disabled:opacity-60 disabled:cursor-not-allowed text-black font-bold py-4 rounded-xl transition-colors text-base glow-pulse">
+                      {loading ? <><Loader2 size={18} className="animate-spin" /> Sending...</> : "Submit Application"}
                     </button>
                     <p className="text-gray-600 text-xs text-center">
                       Your information is secure and will not be shared without your consent.

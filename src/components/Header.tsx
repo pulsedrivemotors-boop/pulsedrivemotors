@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Phone, Menu, X, ChevronDown } from "lucide-react";
+import { PHONE_PRIMARY } from "@/lib/contact";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -77,9 +78,9 @@ export default function Header() {
 
             {/* CTA Buttons */}
             <div className="hidden md:flex items-center gap-3">
-              <a href="tel:8257477137" className="flex items-center gap-2 text-lime-400 hover:text-lime-300 transition-colors text-sm font-medium">
+              <a href={PHONE_PRIMARY.href} className="flex items-center gap-2 text-lime-400 hover:text-lime-300 transition-colors text-sm font-medium">
                 <Phone size={16} />
-                <span>403-477-3345</span>
+                <span>{PHONE_PRIMARY.display}</span>
               </a>
               <Link
                 href="/financing"
@@ -109,8 +110,8 @@ export default function Header() {
               <Link href="/blog" className="block text-gray-300 hover:text-lime-400 py-2 border-b border-white/5" onClick={() => setMobileOpen(false)}>Blog</Link>
               <Link href="/contact" className="block text-gray-300 hover:text-lime-400 py-2 border-b border-white/5" onClick={() => setMobileOpen(false)}>Contact</Link>
               <div className="pt-2 space-y-3">
-                <a href="tel:8257477137" className="flex items-center gap-2 text-lime-400 font-medium">
-                  <Phone size={18} /> 403-477-3345
+                <a href={PHONE_PRIMARY.href} className="flex items-center gap-2 text-lime-400 font-medium">
+                  <Phone size={18} /> {PHONE_PRIMARY.display}
                 </a>
                 <Link href="/financing" className="block w-full text-center bg-lime-500 text-black font-bold px-4 py-3 rounded-lg" onClick={() => setMobileOpen(false)}>
                   Get Pre-Approved

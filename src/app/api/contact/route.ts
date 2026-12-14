@@ -2,40 +2,86 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendEmail, buildLeadNotificationEmail } from '@/lib/email'
 
+type Field = [key: string, adminLabel: string, emailLabel: string]
+
+// Per form type: the Lead.source value, notification wording, and the extra
+// fields that go into the lead's message (admin) and the email.
+const LEAD_TYPES = {
+  message: {
+    source: 'website',
+    subject: '💬 Новое сообщение',
+    heading: '💬 Сообщение с сайта',
+    fields: [] as Field[],
+  },
+  testdrive: {
+    source: 'testdrive',
+    subject: '🚗 Новый тест-драйв',
+    heading: '🚗 Запись на тест-драйв',
+    fields: [['date', 'Date', 'Дата'], ['time', 'Time', 'Время']] as Field[],
+  },
+  financing: {
+    source: 'financing',
+    subject: '💳 Заявка на финансирование',
+    heading: '💳 Заявка на финансирование',
+    fields: [
+      ['province', 'Province', 'Провинция'],
+      ['income', 'Annual income', 'Годовой доход'],
+      ['employment', 'Employment', 'Занятость'],
+      ['downPayment', 'Down payment', 'Первый взнос'],
+    ] as Field[],
+  },
+  tradein: {
+    source: 'tradein',
+    subject: '🔄 Заявка на trade-in',
+    heading: '🔄 Заявка на trade-in',
+    fields: [
+      ['tradeVehicle', 'Trade-in vehicle', 'Машина клиента'],
+      ['mileage', 'Mileage (km)', 'Пробег (км)'],
+      ['condition', 'Condition', 'Состояние'],
+      ['accidents', 'Accidents / damage', 'ДТП / повреждения'],
+      ['estimate', 'Estimate shown on site', 'Оценка на сайте'],
+    ] as Field[],
+  },
+}
+
+const text = (value: unknown) => (typeof value === 'string' ? value.trim().slice(0, 2000) : '')
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { name, phone, email, type, vehicle, date, time, message } = body
+    const type = LEAD_TYPES[(Object.hasOwn(LEAD_TYPES, body.type) ? body.type : 'message') as keyof typeof LEAD_TYPES]
+    const name = text(body.name)
+    const phone = text(body.phone)
+    const email = text(body.email)
+    const vehicle = text(body.vehicle)
+    const message = text(body.message)
 
     // ── Validation ────────────────────────────────────────────────────────────
-    if (!name?.trim()) {
+    if (!name) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 })
     }
-    if (!phone?.trim() && !email?.trim()) {
+    if (!phone && !email) {
       return NextResponse.json({ error: 'Phone or email is required' }, { status: 400 })
     }
 
-    // ── Build human-readable message ──────────────────────────────────────────
-    let fullMessage: string | undefined
-    if (type === 'testdrive') {
-      const parts = []
-      if (vehicle) parts.push(`Vehicle: ${vehicle}`)
-      if (date) parts.push(`Date: ${date}`)
-      if (time) parts.push(`Time: ${time}`)
-      fullMessage = parts.join(' | ') || undefined
-    } else {
-      fullMessage = message?.trim() || undefined
-    }
+    const details = type.fields
+      .map(([key, adminLabel, emailLabel]) => ({ adminLabel, emailLabel, value: text(body[key]) }))
+      .filter(({ value }) => value)
 
     // ── Save to database ──────────────────────────────────────────────────────
+    const messageParts = [
+      ...(type.source === 'testdrive' && vehicle ? [`Vehicle: ${vehicle}`] : []),
+      ...details.map(({ adminLabel, value }) => `${adminLabel}: ${value}`),
+      ...(message ? [message] : []),
+    ]
     const lead = await prisma.lead.create({
       data: {
-        name: name.trim(),
-        phone: phone?.trim() || null,
-        email: email?.trim() || null,
-        message: fullMessage || null,
-        source: type === 'testdrive' ? 'testdrive' : 'website',
-        vehicleInterest: vehicle?.trim() || null,
+        name,
+        phone: phone || null,
+        email: email || null,
+        message: messageParts.join(' | ') || null,
+        source: type.source,
+        vehicleInterest: vehicle || null,
         status: 'new',
       },
     })
@@ -44,24 +90,20 @@ export async function POST(request: NextRequest) {
     const notifyEmail = process.env.NOTIFICATION_EMAIL || process.env.GMAIL_USER
 
     if (notifyEmail) {
-      const subject =
-        type === 'testdrive'
-          ? `🚗 Новый тест-драйв: ${name.trim()}`
-          : `💬 Новое сообщение: ${name.trim()}`
-
       const html = buildLeadNotificationEmail({
-        name: name.trim(),
-        phone: phone?.trim(),
-        email: email?.trim(),
-        source: type === 'testdrive' ? 'testdrive' : 'message',
-        vehicle: vehicle?.trim(),
-        date,
-        time,
-        message: message?.trim(),
+        heading: type.heading,
+        rows: [
+          ['Имя', name],
+          ['Телефон', phone || '—'],
+          ['Email', email || '—'],
+          ['Автомобиль', vehicle],
+          ...details.map(({ emailLabel, value }): [string, string] => [emailLabel, value]),
+          ['Сообщение', message],
+        ],
       })
 
       // Fire-and-forget — don't fail the request if email fails
-      sendEmail({ to: notifyEmail, subject, html }).catch((err) => {
+      sendEmail({ to: notifyEmail, subject: `${type.subject}: ${name}`, html }).catch((err) => {
         console.error('[contact] Email send failed:', err.message)
       })
     }

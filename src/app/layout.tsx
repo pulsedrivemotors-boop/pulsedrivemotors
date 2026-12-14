@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ConditionalLayout } from "@/components/ConditionalLayout";
+import { PHONE_PRIMARY } from "@/lib/contact";
 
 const GA_MEASUREMENT_ID = "G-JG63M4PTN3";
 
@@ -41,7 +42,7 @@ const dealerJsonLd = {
   "name": "Pulse Drive Motors",
   "description": "Alberta's trusted certified pre-owned vehicle dealer. Financing, trade-ins, and car rentals available. AMVIC licensed.",
   "url": "https://pulsedrivemotors.ca",
-  "telephone": "+14034773345",
+  "telephone": PHONE_PRIMARY.e164,
   "email": "pulsedrivemotors@gmail.com",
   "address": {
     "@type": "PostalAddress",
@@ -79,19 +80,23 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(dealerJsonLd) }}
         />
-        {/* Google Analytics 4 */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="ga4-init" strategy="afterInteractive">
-          {`
+        {/* Google Analytics 4 — production only, so local testing does not skew the stats */}
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', '${GA_MEASUREMENT_ID}');
-          `}
-        </Script>
+              `}
+            </Script>
+          </>
+        )}
       </head>
       <body className="min-h-full flex flex-col bg-black text-white">
         <ConditionalLayout>{children}</ConditionalLayout>

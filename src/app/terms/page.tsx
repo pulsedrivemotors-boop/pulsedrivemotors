@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PHONE_PRIMARY } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Pulse Drive Motors",
@@ -124,7 +125,7 @@ export default function TermsPage() {
           <div className="mt-4 bg-gray-900 border border-white/10 rounded-xl p-5 space-y-1 text-sm">
             <p className="text-white font-semibold">Pulse Drive Motors</p>
             <p>831 48 Ave SE, Calgary, AB</p>
-            <p>Phone: <a href="tel:4034773345" className="text-lime-400 hover:text-lime-300 transition-colors">403-477-3345</a></p>
+            <p>Phone: <a href={PHONE_PRIMARY.href} className="text-lime-400 hover:text-lime-300 transition-colors">{PHONE_PRIMARY.display}</a></p>
             <p>Email: <a href="mailto:pulsedrivemotors@gmail.com" className="text-lime-400 hover:text-lime-300 transition-colors">pulsedrivemotors@gmail.com</a></p>
           </div>
         </section>

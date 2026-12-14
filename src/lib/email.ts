@@ -98,7 +98,8 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions): Promis
             const message = [
               `From: Pulse Drive Motors <${user}>`,
               `To: ${to}`,
-              `Subject: ${subject}`,
+              // Subject contains the visitor's name: strip line breaks so it can't add headers
+              `Subject: ${subject.replace(/[\r\n]+/g, ' ')}`,
               'MIME-Version: 1.0',
               'Content-Type: text/html; charset=UTF-8',
               `Date: ${new Date().toUTCString()}`,
@@ -126,33 +127,21 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions): Promis
 
 // ─── Email templates ──────────────────────────────────────────────────────────
 
-export function buildLeadNotificationEmail(data: {
-  name: string
-  phone?: string
-  email?: string
-  source: 'testdrive' | 'message'
-  vehicle?: string
-  date?: string
-  time?: string
-  message?: string
-}): string {
-  const sourceLabel = data.source === 'testdrive' ? '🚗 Запись на тест-драйв' : '💬 Сообщение с сайта'
-  const rows = [
-    ['Имя', data.name],
-    ['Телефон', data.phone || '—'],
-    ['Email', data.email || '—'],
-    data.vehicle ? ['Автомобиль', data.vehicle] : null,
-    data.date ? ['Дата тест-драйва', data.date] : null,
-    data.time ? ['Время', data.time] : null,
-    data.message ? ['Сообщение', data.message] : null,
-  ].filter(Boolean) as [string, string][]
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** Rows with an empty value are left out. Values come from visitors, so they are escaped. */
+export function buildLeadNotificationEmail({ heading, rows }: {
+  heading: string
+  rows: [label: string, value: string][]
+}): string {
   const tableRows = rows
+    .filter(([, value]) => value)
     .map(
       ([label, value]) => `
       <tr>
-        <td style="padding:10px 14px;color:#9ca3af;font-size:13px;white-space:nowrap;border-bottom:1px solid #1f2937;">${label}</td>
-        <td style="padding:10px 14px;color:#f9fafb;font-size:13px;border-bottom:1px solid #1f2937;">${value}</td>
+        <td style="padding:10px 14px;color:#9ca3af;font-size:13px;white-space:nowrap;border-bottom:1px solid #1f2937;">${escapeHtml(label)}</td>
+        <td style="padding:10px 14px;color:#f9fafb;font-size:13px;border-bottom:1px solid #1f2937;">${escapeHtml(value)}</td>
       </tr>`
     )
     .join('')
@@ -172,7 +161,7 @@ export function buildLeadNotificationEmail(data: {
         </svg>
         <span style="color:#84cc16;font-size:11px;font-weight:600;letter-spacing:2px;">PULSE DRIVE MOTORS</span>
       </div>
-      <h1 style="margin:0;color:#f9fafb;font-size:20px;font-weight:700;">${sourceLabel}</h1>
+      <h1 style="margin:0;color:#f9fafb;font-size:20px;font-weight:700;">${heading}</h1>
       <p style="margin:6px 0 0;color:#6b7280;font-size:13px;">Новый лид на сайте — требует обработки</p>
     </div>
 

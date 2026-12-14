@@ -2,8 +2,11 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Phone, Mail, MapPin, Clock, CalendarCheck, MessageSquare, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, CalendarCheck, MessageSquare, CheckCircle, Loader2 } from "lucide-react";
 import DatePicker from "@/components/DatePicker";
+import FormError from "@/components/FormError";
+import { submitLead } from "@/lib/submitLead";
+import { PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact";
 
 function ContactPageInner() {
   const searchParams = useSearchParams();
@@ -33,27 +36,10 @@ function ContactPageInner() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, type }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || "Something went wrong. Please try again.");
-        return;
-      }
-
-      setSubmitted(true);
-    } catch {
-      setError("Network error. Please check your connection and try again.");
-    } finally {
-      setLoading(false);
-    }
+    const err = await submitLead(type, form);
+    setLoading(false);
+    if (err) setError(err);
+    else setSubmitted(true);
   };
 
   return (
@@ -83,8 +69,8 @@ function ContactPageInner() {
                   </div>
                   <div>
                     <p className="text-gray-400 text-xs mb-1">Phone</p>
-                    <a href="tel:4034773345" className="text-white hover:text-lime-400 transition-colors block">403-477-3345</a>
-                    <a href="tel:4034661136" className="text-gray-300 hover:text-lime-400 transition-colors text-sm">403-466-1136</a>
+                    <a href={PHONE_PRIMARY.href} className="text-white hover:text-lime-400 transition-colors block">{PHONE_PRIMARY.display}</a>
+                    <a href={PHONE_SECONDARY.href} className="text-gray-300 hover:text-lime-400 transition-colors text-sm">{PHONE_SECONDARY.display}</a>
                   </div>
                 </div>
                 <div className="flex gap-3">
@@ -143,7 +129,7 @@ function ContactPageInner() {
 
             {/* Quick Call */}
             <a
-              href="tel:4034773345"
+              href={PHONE_PRIMARY.href}
               className="flex items-center justify-center gap-3 w-full bg-lime-500 hover:bg-lime-400 text-black font-bold py-4 rounded-xl transition-colors glow-pulse"
             >
               <Phone size={20} /> Call Us Now
@@ -205,12 +191,7 @@ function ContactPageInner() {
                   </h2>
 
                   {/* Error Banner */}
-                  {error && (
-                    <div className="flex items-start gap-3 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3">
-                      <AlertCircle size={16} className="text-red-400 flex-shrink-0 mt-0.5" />
-                      <p className="text-red-300 text-sm">{error}</p>
-                    </div>
-                  )}
+                  <FormError message={error} />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

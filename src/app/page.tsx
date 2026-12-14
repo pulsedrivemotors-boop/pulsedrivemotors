@@ -7,7 +7,6 @@ import HomeSearch from "@/components/HomeSearch";
 import {
   Shield,
   CreditCard,
-  Star,
   ChevronRight,
   Phone,
   Award,
@@ -15,9 +14,9 @@ import {
   RefreshCcw,
   CarFront,
 } from "lucide-react";
-import { REVIEWS } from "@/data/vehicles";
 import { prisma } from "@/lib/prisma";
 import VehicleCard from "@/components/VehicleCard";
+import { PHONE_PRIMARY } from "@/lib/contact";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -39,8 +38,10 @@ export default async function HomePage() {
     createdAt: Date;
     content: string;
   }> = [];
+  let inStock = 0;
 
   try {
+    inStock = await prisma.vehicle.count({ where: { deletedAt: null, status: "available" } });
     const rawVehicles = await prisma.vehicle.findMany({
       where: { deletedAt: null, status: 'available', NOT: { discountPrice: null } },
       orderBy: { createdAt: 'desc' },
@@ -120,17 +121,15 @@ export default async function HomePage() {
 
           {/* Quick Stats */}
           <div className="flex flex-wrap items-center justify-center gap-8 text-sm">
-            <div className="flex items-center gap-2 text-gray-400">
-              <CarFront size={18} className="text-lime-500" />
-              <span><strong className="text-white">100+</strong> Vehicles In Stock</span>
-            </div>
+            {inStock > 0 && (
+              <div className="flex items-center gap-2 text-gray-400">
+                <CarFront size={18} className="text-lime-500" />
+                <span><strong className="text-white">{inStock}</strong> Vehicles In Stock</span>
+              </div>
+            )}
             <div className="flex items-center gap-2 text-gray-400">
               <Shield size={18} className="text-lime-500" />
               <span><strong className="text-white">AMVIC</strong> Registered Dealer</span>
-            </div>
-            <div className="flex items-center gap-2 text-gray-400">
-              <Star size={18} className="text-lime-500" />
-              <span><strong className="text-white">4.9★</strong> Customer Rating</span>
             </div>
             <div className="flex items-center gap-2 text-gray-400">
               <CreditCard size={18} className="text-lime-500" />
@@ -262,40 +261,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* REVIEWS */}
-      <section className="py-16 px-4 sm:px-6 bg-gray-950/50">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-white mb-2">What Our Customers Say</h2>
-            <div className="flex items-center justify-center gap-2">
-              <div className="flex">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={20} className="text-lime-400 fill-lime-400" />
-                ))}
-              </div>
-              <span className="text-gray-400 text-sm">4.9/5 from 200+ reviews</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {REVIEWS.map((review) => (
-              <div key={review.id} className="bg-gray-900 border border-white/10 rounded-xl p-5 card-hover">
-                <div className="flex items-center gap-1 mb-3">
-                  {[...Array(review.rating)].map((_, i) => (
-                    <Star key={i} size={14} className="text-lime-400 fill-lime-400" />
-                  ))}
-                </div>
-                <p className="text-gray-300 text-sm leading-relaxed mb-4 line-clamp-4">&quot;{review.text}&quot;</p>
-                <div className="border-t border-white/10 pt-3">
-                  <p className="text-white text-sm font-medium">{review.name}</p>
-                  <p className="text-gray-500 text-xs">{review.vehicle}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* BLOG */}
       {blogPosts.length > 0 && (
         <section className="py-16 px-4 sm:px-6">
@@ -378,10 +343,10 @@ export default async function HomePage() {
                   Book a Test Drive
                 </Link>
                 <a
-                  href="tel:8257477137"
+                  href={PHONE_PRIMARY.href}
                   className="flex items-center gap-2 bg-white/10 hover:bg-white/15 text-white font-medium px-8 py-4 rounded-xl transition-colors border border-white/20"
                 >
-                  <Phone size={20} /> 403-477-3345
+                  <Phone size={20} /> {PHONE_PRIMARY.display}
                 </a>
               </div>
             </div>
