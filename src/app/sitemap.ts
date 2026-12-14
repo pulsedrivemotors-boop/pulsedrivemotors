@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
+import { CATEGORIES } from '@/lib/categories'
 
 const SITE = 'https://pulsedrivemotors.ca'
 
@@ -12,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${SITE}/`,          changeFrequency: 'daily',   priority: 1 },
     { url: `${SITE}/inventory`, changeFrequency: 'daily',   priority: 0.9 },
+    ...CATEGORIES.map(c => ({ url: `${SITE}/${c.slug}`, changeFrequency: 'daily' as const, priority: 0.9 })),
     { url: `${SITE}/financing`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/trade-in`,  changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/contact`,   changeFrequency: 'yearly',  priority: 0.6 },

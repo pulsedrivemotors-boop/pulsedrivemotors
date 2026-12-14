@@ -1,7 +1,7 @@
 import { trackEvent } from "@/lib/analytics";
 import { PHONE_PRIMARY } from "@/lib/contact";
 
-export type LeadType = "message" | "testdrive" | "financing" | "tradein";
+export type LeadType = "message" | "testdrive" | "financing" | "tradein" | "carrequest";
 
 /**
  * Send a form to /api/contact. Resolves to null on success, or to an error

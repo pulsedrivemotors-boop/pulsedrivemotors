@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Phone, Mail, MapPin, Clock, Shield, Award } from "lucide-react";
 import { PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact";
+import { CATEGORIES } from "@/lib/categories";
 
 export default function Footer() {
   return (
@@ -78,8 +79,7 @@ export default function Footer() {
                 { href: "/inventory", label: "Browse Inventory" },
                 { href: "/financing", label: "Apply for Financing" },
                 { href: "/trade-in", label: "Trade-In Appraisal" },
-                { href: "/inventory?type=SUV", label: "SUVs & Trucks" },
-                { href: "/inventory?fuel=Electric", label: "Electric Vehicles" },
+                ...CATEGORIES.map((c) => ({ href: `/${c.slug}`, label: c.label })),
                 { href: "/blog", label: "Buying Guides" },
                 { href: "/contact", label: "Book Test Drive" },
               ].map((link) => (

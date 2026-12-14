@@ -30,6 +30,12 @@ const LEAD_TYPES = {
       ['downPayment', 'Down payment', 'Первый взнос'],
     ] as Field[],
   },
+  carrequest: {
+    source: 'car-request',
+    subject: '🔎 Клиент ищет машину',
+    heading: '🔎 Клиент ищет машину',
+    fields: [['category', 'Looking in', 'Раздел']] as Field[],
+  },
   tradein: {
     source: 'tradein',
     subject: '🔄 Заявка на trade-in',
@@ -104,7 +110,7 @@ export async function POST(request: NextRequest) {
 
       // Fire-and-forget — don't fail the request if email fails
       sendEmail({ to: notifyEmail, subject: `${type.subject}: ${name}`, html }).catch((err) => {
-        console.error('[contact] Email send failed:', err.message)
+        console.error(`[contact] Email for lead ${lead.id} failed:`, err.code, err.message)
       })
     }
 

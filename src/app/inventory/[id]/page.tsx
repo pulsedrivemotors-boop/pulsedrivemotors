@@ -24,6 +24,8 @@ import {
   Check,
 } from "lucide-react";
 import { PHONE_PRIMARY, PHONE_SECONDARY } from "@/lib/contact";
+import { CATEGORIES } from "@/lib/categories";
+import CategoryLinks from "@/components/CategoryLinks";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -352,6 +354,10 @@ export default async function VehicleDetailPage({ params }: Props) {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="mt-12">
+          <CategoryLinks title="More like this:" categories={CATEGORIES.filter((c) => c.matches(vehicle))} />
         </div>
 
         {/* Similar Vehicles */}

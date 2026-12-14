@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Phone, Menu, X, ChevronDown } from "lucide-react";
 import { PHONE_PRIMARY } from "@/lib/contact";
+import { CATEGORIES } from "@/lib/categories";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -59,12 +60,13 @@ export default function Header() {
                   Inventory <ChevronDown size={14} />
                 </button>
                 <div className="absolute top-full left-0 pt-2 hidden group-hover:block">
-                  <div className="w-48 bg-gray-900 border border-lime-500/20 rounded-lg shadow-xl py-2">
+                  <div className="w-52 bg-gray-900 border border-lime-500/20 rounded-lg shadow-xl py-2">
                     <Link href="/inventory" className="block px-4 py-2 text-sm text-gray-300 hover:text-lime-400 hover:bg-white/5">All Vehicles</Link>
                     <Link href="/inventory?type=SUV" className="block px-4 py-2 text-sm text-gray-300 hover:text-lime-400 hover:bg-white/5">SUVs & Trucks</Link>
                     <Link href="/inventory?type=Sedan" className="block px-4 py-2 text-sm text-gray-300 hover:text-lime-400 hover:bg-white/5">Sedans</Link>
-                    <Link href="/inventory?fuel=Electric" className="block px-4 py-2 text-sm text-gray-300 hover:text-lime-400 hover:bg-white/5">Electric & Hybrid</Link>
-                    <Link href="/inventory?price=under30k" className="block px-4 py-2 text-sm text-gray-300 hover:text-lime-400 hover:bg-white/5">Under $30,000</Link>
+                    {CATEGORIES.map((c) => (
+                      <Link key={c.slug} href={`/${c.slug}`} className="block px-4 py-2 text-sm text-gray-300 hover:text-lime-400 hover:bg-white/5">{c.label}</Link>
+                    ))}
                     <div className="border-t border-white/10 my-1" />
                     <Link href="/inventory?status=sold" className="block px-4 py-2 text-sm text-gray-400 hover:text-lime-400 hover:bg-white/5">Sold Vehicles</Link>
                   </div>
@@ -105,6 +107,9 @@ export default function Header() {
           <div className="md:hidden bg-gray-950 border-t border-lime-500/20">
             <nav className="px-4 py-4 space-y-3">
               <Link href="/inventory" className="block text-gray-300 hover:text-lime-400 py-2 border-b border-white/5" onClick={() => setMobileOpen(false)}>All Inventory</Link>
+              {CATEGORIES.map((c) => (
+                <Link key={c.slug} href={`/${c.slug}`} className="block text-gray-300 hover:text-lime-400 py-2 pl-4 border-b border-white/5" onClick={() => setMobileOpen(false)}>{c.label}</Link>
+              ))}
               <Link href="/financing" className="block text-gray-300 hover:text-lime-400 py-2 border-b border-white/5" onClick={() => setMobileOpen(false)}>Financing</Link>
               <Link href="/trade-in" className="block text-gray-300 hover:text-lime-400 py-2 border-b border-white/5" onClick={() => setMobileOpen(false)}>Trade-In</Link>
               <Link href="/blog" className="block text-gray-300 hover:text-lime-400 py-2 border-b border-white/5" onClick={() => setMobileOpen(false)}>Blog</Link>

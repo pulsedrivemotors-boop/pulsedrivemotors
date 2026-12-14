@@ -17,6 +17,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import VehicleCard from "@/components/VehicleCard";
 import { PHONE_PRIMARY } from "@/lib/contact";
+import { CATEGORIES } from "@/lib/categories";
+import CategoryLinks from "@/components/CategoryLinks";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -118,6 +120,10 @@ export default async function HomePage() {
 
           {/* Search Form */}
           <HomeSearch />
+
+          <div className="flex justify-center mb-10">
+            <CategoryLinks title="Popular:" categories={CATEGORIES} />
+          </div>
 
           {/* Quick Stats */}
           <div className="flex flex-wrap items-center justify-center gap-8 text-sm">

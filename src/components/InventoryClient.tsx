@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
+import { CATEGORIES, salePrice } from "@/lib/categories";
+import CategoryLinks from "@/components/CategoryLinks";
 import VehicleCard from "@/components/VehicleCard";
 import { SlidersHorizontal, X, Search, ChevronDown } from "lucide-react";
 
@@ -42,11 +44,15 @@ export default function InventoryClient({ vehicles, isSoldView }: Props) {
   const searchParams = useSearchParams();
 
   const [search, setSearch]             = useState(searchParams.get("make") ? "" : "");
-  const [selectedMake, setSelectedMake] = useState(searchParams.get("make") || "");
+  const [selectedMake, setSelectedMake] = useState(() => {
+    // Match case-insensitively: the home search sends "Honda", the DB may hold "HONDA"
+    const make = searchParams.get("make") || "";
+    return vehicles.find(v => v.make.toLowerCase() === make.toLowerCase())?.make ?? make;
+  });
   const [selectedType, setSelectedType] = useState(searchParams.get("type") || "");
   const [selectedFuel, setSelectedFuel] = useState(searchParams.get("fuel") || "");
-  const [minPrice, setMinPrice]         = useState(MIN_PRICE);
-  const [maxPrice, setMaxPrice]         = useState(MAX_PRICE);
+  const [minPrice, setMinPrice]         = useState(Number(searchParams.get("minPrice")) || MIN_PRICE);
+  const [maxPrice, setMaxPrice]         = useState(Number(searchParams.get("maxPrice")) || MAX_PRICE);
   const [maxMileage, setMaxMileage]     = useState(MAX_MILEAGE);
   const [sortBy, setSortBy]             = useState("newest");
   const [filtersOpen, setFiltersOpen]   = useState(false);
@@ -62,15 +68,15 @@ export default function InventoryClient({ vehicles, isSoldView }: Props) {
       if (selectedMake && v.make !== selectedMake) return false;
       if (selectedType && v.bodyType !== selectedType) return false;
       if (selectedFuel && v.fuelType !== selectedFuel) return false;
-      if (minPrice > MIN_PRICE && v.price < minPrice) return false;
-      if (maxPrice < MAX_PRICE && v.price > maxPrice) return false;
+      if (minPrice > MIN_PRICE && salePrice(v) < minPrice) return false;
+      if (maxPrice < MAX_PRICE && salePrice(v) > maxPrice) return false;
       if (maxMileage < MAX_MILEAGE && v.odometer > maxMileage) return false;
       return true;
     });
 
     switch (sortBy) {
-      case "price-asc":  return [...results].sort((a, b) => a.price - b.price);
-      case "price-desc": return [...results].sort((a, b) => b.price - a.price);
+      case "price-asc":  return [...results].sort((a, b) => salePrice(a) - salePrice(b));
+      case "price-desc": return [...results].sort((a, b) => salePrice(b) - salePrice(a));
       case "mileage":    return [...results].sort((a, b) => a.odometer - b.odometer);
       case "year":       return [...results].sort((a, b) => b.year - a.year);
       default:           return results;
@@ -270,6 +276,11 @@ export default function InventoryClient({ vehicles, isSoldView }: Props) {
               ? `${filtered.length} sold vehicles`
               : `${filtered.length} of ${vehicles.length} vehicles · Certified pre-owned · CARFAX on every listing`}
           </p>
+          {!isSoldView && (
+            <div className="mt-4">
+              <CategoryLinks title="Popular:" categories={CATEGORIES} />
+            </div>
+          )}
         </div>
       </div>
 

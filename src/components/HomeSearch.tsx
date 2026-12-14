@@ -5,9 +5,9 @@ import { Search } from 'lucide-react'
 
 const PRICE_OPTIONS = [
   { label: 'Any Price',          value: '' },
-  { label: 'Under $7,000',       value: 'max-7000' },
-  { label: '$7,000 – $15,000',   value: 'min-7000-max-15000' },
-  { label: '$15,000+',           value: 'min-15000' },
+  { label: 'Under $7,000',       value: 'maxPrice=7000' },
+  { label: '$7,000 – $15,000',   value: 'minPrice=7000&maxPrice=15000' },
+  { label: '$15,000+',           value: 'minPrice=15000' },
 ]
 
 export default function HomeSearch() {
@@ -24,14 +24,7 @@ export default function HomeSearch() {
     } else if (type) {
       params.set('type', type)
     }
-    if (price) {
-      const [, minPart, , maxPart] = price.match(/(?:min-(\d+))?(?:-?max-(\d+))?/) ?? []
-      if (minPart) params.set('minPrice', minPart)
-      if (maxPart) params.set('maxPrice', maxPart)
-      if (!minPart && !maxPart && price.startsWith('min-')) {
-        params.set('minPrice', price.replace('min-', ''))
-      }
-    }
+    new URLSearchParams(price).forEach((value, key) => params.set(key, value))
     router.push(`/inventory?${params.toString()}`)
   }
 
