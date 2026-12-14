@@ -1,4 +1,4 @@
-import * as tls from 'tls'
+import nodemailer from 'nodemailer'
 
 interface SendEmailOptions {
   to: string
@@ -6,123 +6,28 @@ interface SendEmailOptions {
   html: string
 }
 
-function write(socket: tls.TLSSocket, data: string) {
-  socket.write(data + '\r\n')
-}
-
 /**
- * Minimal SMTP client using Gmail SSL (port 465).
- * Requires GMAIL_USER and GMAIL_APP_PASSWORD env vars.
+ * Send through Gmail. Requires GMAIL_USER and GMAIL_APP_PASSWORD env vars.
+ * Port 587 (STARTTLS), because the production host blocks outbound 465.
  */
 export async function sendEmail({ to, subject, html }: SendEmailOptions): Promise<void> {
   const user = process.env.GMAIL_USER
-  const pass = process.env.GMAIL_APP_PASSWORD
+  // Google displays app passwords in groups of four; the spaces aren't part of it
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '')
 
   if (!user || !pass) {
     console.warn('[email] GMAIL_USER or GMAIL_APP_PASSWORD not set — skipping email')
     return
   }
 
-  return new Promise((resolve, reject) => {
-    const socket = tls.connect({
-      host: 'smtp.gmail.com',
-      port: 465,
-      servername: 'smtp.gmail.com',
-    })
-
-    socket.setTimeout(20000)
-    socket.on('timeout', () => { socket.destroy(); reject(new Error('SMTP timeout')) })
-    socket.on('error', reject)
-
-    let step = 0
-    let buf = ''
-
-    socket.on('data', (chunk) => {
-      buf += chunk.toString()
-      const lines = buf.split('\r\n')
-      buf = lines.pop() ?? ''
-
-      for (const line of lines) {
-        if (!line) continue
-        const code = parseInt(line.slice(0, 3), 10)
-        const isFinal = line[3] === ' ' || line.length === 3
-
-        // Collect multi-line responses — only act on the final line
-        if (!isFinal) continue
-
-        if (code >= 400) {
-          socket.destroy()
-          return reject(new Error(`SMTP ${code}: ${line.slice(4)}`))
-        }
-
-        switch (step) {
-          case 0: // 220 greeting
-            step = 1
-            write(socket, 'EHLO localhost')
-            break
-
-          case 1: // 250 EHLO capabilities
-            step = 2
-            write(socket, 'AUTH LOGIN')
-            break
-
-          case 2: // 334 Username prompt
-            step = 3
-            write(socket, Buffer.from(user).toString('base64'))
-            break
-
-          case 3: // 334 Password prompt
-            step = 4
-            write(socket, Buffer.from(pass).toString('base64'))
-            break
-
-          case 4: // 235 authenticated
-            step = 5
-            write(socket, `MAIL FROM:<${user}>`)
-            break
-
-          case 5: // 250 MAIL FROM ok
-            step = 6
-            write(socket, `RCPT TO:<${to}>`)
-            break
-
-          case 6: // 250 RCPT TO ok
-            step = 7
-            write(socket, 'DATA')
-            break
-
-          case 7: // 354 start input
-            step = 8
-            // Dot-stuff lines starting with '.' (RFC 5321)
-            const body = html.replace(/^\./gm, '..')
-            const message = [
-              `From: Pulse Drive Motors <${user}>`,
-              `To: ${to}`,
-              // Subject contains the visitor's name: strip line breaks so it can't add headers
-              `Subject: ${subject.replace(/[\r\n]+/g, ' ')}`,
-              'MIME-Version: 1.0',
-              'Content-Type: text/html; charset=UTF-8',
-              `Date: ${new Date().toUTCString()}`,
-              '',
-              body,
-              '.',
-            ].join('\r\n')
-            socket.write(message + '\r\n')
-            break
-
-          case 8: // 250 message accepted
-            step = 9
-            write(socket, 'QUIT')
-            break
-
-          case 9: // 221 bye
-            socket.destroy()
-            resolve()
-            break
-        }
-      }
-    })
+  const transport = nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 587,
+    requireTLS: true,
+    connectionTimeout: 20000,
+    auth: { user, pass },
   })
+  await transport.sendMail({ from: { name: 'Pulse Drive Motors', address: user }, to, subject, html })
 }
 
 // ─── Email templates ──────────────────────────────────────────────────────────
