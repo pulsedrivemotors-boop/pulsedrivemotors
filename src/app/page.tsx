@@ -287,7 +287,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {blogPosts.map((post) => (
                 <Link key={post.id} href={`/blog/${post.slug}`} className="group block">
-                  <div className="bg-gray-900 border border-white/10 rounded-xl overflow-hidden card-hover neon-border">
+                  <div className="bg-gray-900 border border-white/10 rounded-xl overflow-hidden card-hover neon-border h-full flex flex-col">
                     <div className="relative h-48 overflow-hidden bg-gray-800">
                       {post.image ? (
                         <Image
@@ -305,14 +305,14 @@ export default async function HomePage() {
                         {post.category}
                       </span>
                     </div>
-                    <div className="p-5">
+                    <div className="p-5 flex flex-col flex-1">
                       <h3 className="text-white font-semibold mb-2 group-hover:text-lime-400 transition-colors leading-snug">
                         {post.title}
                       </h3>
                       {post.excerpt && (
                         <p className="text-gray-400 text-sm line-clamp-2 mb-3">{post.excerpt}</p>
                       )}
-                      <div className="flex items-center justify-between text-xs text-gray-500">
+                      <div className="mt-auto flex items-center justify-between text-xs text-gray-500">
                         <span>{new Date(post.createdAt).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })}</span>
                         <span>{Math.max(1, Math.round(post.content.split(/\s+/).length / 200))} min read</span>
                       </div>
