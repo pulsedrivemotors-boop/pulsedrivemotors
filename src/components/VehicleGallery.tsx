@@ -26,9 +26,8 @@ export default function VehicleGallery({ photos, alt, status }: Props) {
           src={photos[active]}
           alt={`${alt} — photo ${active + 1}`}
           fill
-          unoptimized={photos[active].startsWith('/uploads/')}
-          className="object-cover"
-          priority={active === 0}
+          className="object-cover photo-in"
+          preload={active === 0}
           sizes="(max-width: 1024px) 100vw, 66vw"
         />
 
@@ -49,14 +48,14 @@ export default function VehicleGallery({ photos, alt, status }: Props) {
           <>
             <button
               onClick={prev}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
               aria-label="Previous photo"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={next}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
               aria-label="Next photo"
             >
               <ChevronRight size={20} />
@@ -76,7 +75,7 @@ export default function VehicleGallery({ photos, alt, status }: Props) {
                 i === active ? 'border-lime-500' : 'border-white/10 hover:border-white/30'
               }`}
             >
-              <Image src={photo} alt={`Thumbnail ${i + 1}`} fill unoptimized={photo.startsWith('/uploads/')} className="object-cover" sizes="96px" />
+              <Image src={photo} alt={`Thumbnail ${i + 1}`} fill className="object-cover" sizes="96px" />
             </button>
           ))}
         </div>

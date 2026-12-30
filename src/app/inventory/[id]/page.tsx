@@ -2,10 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { parseVehicle, PRIVATE_VEHICLE_FIELDS } from "@/lib/publicVehicle";
 import { isPublicStatus } from "@/lib/vehicleStatus";
 import TaxCalculator from "@/components/TaxCalculator";
 import FinancingCalculator from "@/components/FinancingCalculator";
 import VehicleCard from "@/components/VehicleCard";
+import Reveal from "@/components/Reveal";
 import VehicleGallery from "@/components/VehicleGallery";
 import {
   Phone,
@@ -79,13 +81,10 @@ export default async function VehicleDetailPage({ params }: Props) {
     },
     take: 3,
     orderBy: { createdAt: 'desc' },
+    omit: PRIVATE_VEHICLE_FIELDS,
   });
 
-  const similar = similarRaw.map(v => ({
-    ...v,
-    photos: JSON.parse(v.photos || '[]') as string[],
-    features: JSON.parse(v.features || '[]') as string[],
-  }));
+  const similar = similarRaw.map(parseVehicle);
 
   const vehicleJsonLd = {
     "@context": "https://schema.org",
@@ -229,7 +228,7 @@ export default async function VehicleDetailPage({ params }: Props) {
             </div>
 
             {/* Features */}
-            <div className="bg-gray-900 border border-white/10 rounded-xl p-6">
+            <Reveal className="bg-gray-900 border border-white/10 rounded-xl p-6">
               <h2 className="text-white font-semibold mb-4">Features & Options</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {vehicle.features.map((feat) => (
@@ -239,10 +238,10 @@ export default async function VehicleDetailPage({ params }: Props) {
                   </div>
                 ))}
               </div>
-            </div>
+            </Reveal>
 
             {/* Description */}
-            <div className="bg-gray-900 border border-white/10 rounded-xl p-6">
+            <Reveal className="bg-gray-900 border border-white/10 rounded-xl p-6">
               <h2 className="text-white font-semibold mb-3">About This Vehicle</h2>
               <p className="text-gray-400 leading-relaxed">{vehicle.description}</p>
 
@@ -272,13 +271,17 @@ export default async function VehicleDetailPage({ params }: Props) {
                   <span className="text-lime-300 text-xs font-medium">Certified Pre-Owned</span>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
             {/* Financing Calculator */}
-            <FinancingCalculator vehiclePrice={vehicle.discountPrice ?? vehicle.price} />
+            <Reveal>
+              <FinancingCalculator vehiclePrice={vehicle.discountPrice ?? vehicle.price} />
+            </Reveal>
 
             {/* Tax Calculator */}
-            <TaxCalculator basePrice={vehicle.discountPrice ?? vehicle.price} />
+            <Reveal>
+              <TaxCalculator basePrice={vehicle.discountPrice ?? vehicle.price} />
+            </Reveal>
           </div>
 
           {/* Right: CTAs Sidebar */}
@@ -365,8 +368,10 @@ export default async function VehicleDetailPage({ params }: Props) {
           <div className="mt-16">
             <h2 className="text-2xl font-bold text-white mb-6">Similar Vehicles</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {similar.map((v) => (
-                <VehicleCard key={v.id} vehicle={v} />
+              {similar.map((v, i) => (
+                <Reveal key={v.id} step={i} className="grid grid-cols-1">
+                  <VehicleCard vehicle={v} />
+                </Reveal>
               ))}
             </div>
           </div>

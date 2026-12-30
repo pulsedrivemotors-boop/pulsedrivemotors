@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { parseVehicle, PRIVATE_VEHICLE_FIELDS } from "@/lib/publicVehicle";
 import { CATEGORIES, salePrice } from "@/lib/categories";
 import VehicleCard from "@/components/VehicleCard";
+import Reveal from "@/components/Reveal";
 import CategoryLinks from "@/components/CategoryLinks";
 import CarRequestForm from "@/components/CarRequestForm";
 import FaqSection from "@/components/FaqSection";
@@ -36,12 +38,9 @@ async function getAvailableVehicles() {
     const rows = await prisma.vehicle.findMany({
       where: { deletedAt: null, status: "available" },
       orderBy: { createdAt: "desc" },
+      omit: PRIVATE_VEHICLE_FIELDS,
     });
-    return rows.map((v) => ({
-      ...v,
-      photos: JSON.parse(v.photos || "[]") as string[],
-      features: JSON.parse(v.features || "[]") as string[],
-    }));
+    return rows.map(parseVehicle);
   } catch (err) {
     console.error("[CategoryPage] DB query failed, rendering empty list:", err);
     return [];
@@ -119,8 +118,10 @@ export default async function CategoryPage({ params }: Props) {
           </p>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {(vehicles.length > 0 ? vehicles : alternatives).map((v) => (
-            <VehicleCard key={v.id} vehicle={v} />
+          {(vehicles.length > 0 ? vehicles : alternatives).map((v, i) => (
+            <Reveal key={v.id} step={i % 3} eager={i < 3} className="grid grid-cols-1">
+              <VehicleCard vehicle={v} eager={i < 3} />
+            </Reveal>
           ))}
         </div>
 

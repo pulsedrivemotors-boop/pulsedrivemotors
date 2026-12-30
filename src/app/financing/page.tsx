@@ -4,6 +4,7 @@ import { useState } from "react";
 import FinancingCalculator from "@/components/FinancingCalculator";
 import { CreditCard, Shield, Clock, CheckCircle, ChevronDown, Loader2 } from "lucide-react";
 import { PROVINCES } from "@/data/vehicles";
+import Reveal from "@/components/Reveal";
 import FaqSection, { type FaqItem } from "@/components/FaqSection";
 import FormError from "@/components/FormError";
 import { submitLead } from "@/lib/submitLead";
@@ -92,7 +93,7 @@ export default function FinancingPage() {
                   { icon: <CreditCard size={20} className="text-lime-400" />, title: "Multiple Lenders", desc: "We partner with major Canadian banks and credit unions to find your best rate." },
                   { icon: <CheckCircle size={20} className="text-lime-400" />, title: "Transparent Terms", desc: "No hidden fees. We show you the full cost breakdown before you sign." },
                 ].map((item, i) => (
-                  <div key={i} className="flex gap-4 p-4 bg-gray-900 border border-white/10 rounded-xl">
+                  <Reveal key={i} from="left" step={i} eager className="flex gap-4 p-4 bg-gray-900 border border-white/10 rounded-xl">
                     <div className="w-10 h-10 bg-lime-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
                       {item.icon}
                     </div>
@@ -100,13 +101,15 @@ export default function FinancingPage() {
                       <h3 className="text-white font-medium mb-1">{item.title}</h3>
                       <p className="text-gray-400 text-sm">{item.desc}</p>
                     </div>
-                  </div>
+                  </Reveal>
                 ))}
               </div>
             </div>
 
             {/* Calculator */}
-            <FinancingCalculator />
+            <div id="calculator" className="scroll-mt-20">
+              <FinancingCalculator />
+            </div>
 
             {/* Provincial Tax Note */}
             <div className="bg-gray-900 border border-lime-500/20 rounded-xl p-5">

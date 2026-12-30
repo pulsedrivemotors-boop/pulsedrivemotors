@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import Reveal from "@/components/Reveal";
 import { BookOpen, Clock, ChevronRight, PenSquare } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -130,46 +131,48 @@ export default async function BlogPage() {
         {/* Post Grid */}
         {rest.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rest.map((post) => (
-              <Link key={post.id} href={`/blog/${post.slug}`} className="group block">
-                <div className="bg-gray-900 border border-white/10 rounded-xl overflow-hidden card-hover neon-border h-full flex flex-col">
-                  <div className="relative h-48 overflow-hidden bg-gray-800">
-                    {post.image ? (
-                      <Image
-                        src={post.image}
-                        alt={post.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-lime-500/10 to-transparent flex items-center justify-center">
-                        <BookOpen size={40} className="text-lime-500/30" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent" />
-                    <span className="absolute top-3 left-3 text-xs bg-lime-500/20 text-lime-400 border border-lime-500/30 px-2 py-1 rounded-full">
-                      {post.category}
-                    </span>
-                  </div>
-                  <div className="p-5 flex flex-col flex-1">
-                    <h3 className="text-white font-semibold mb-2 group-hover:text-lime-400 transition-colors leading-snug flex-1">
-                      {post.title}
-                    </h3>
-                    {post.excerpt && (
-                      <p className="text-gray-400 text-sm line-clamp-2 mb-4">{post.excerpt}</p>
-                    )}
-                    <div className="flex items-center justify-between text-xs text-gray-500 border-t border-white/10 pt-3">
-                      <span className="flex items-center gap-1">
-                        <Clock size={12} /> {readTime(post.content)}
-                      </span>
-                      <span className="flex items-center gap-1 text-lime-400">
-                        Read more <ChevronRight size={12} />
+            {rest.map((post, i) => (
+              <Reveal key={post.id} step={i % 3} className="grid grid-cols-1">
+                <Link href={`/blog/${post.slug}`} className="group block">
+                  <div className="bg-gray-900 border border-white/10 rounded-xl overflow-hidden card-hover neon-border h-full flex flex-col">
+                    <div className="relative h-48 overflow-hidden bg-gray-800">
+                      {post.image ? (
+                        <Image
+                          src={post.image}
+                          alt={post.title}
+                          fill
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-gradient-to-br from-lime-500/10 to-transparent flex items-center justify-center">
+                          <BookOpen size={40} className="text-lime-500/30" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent" />
+                      <span className="absolute top-3 left-3 text-xs bg-lime-500/20 text-lime-400 border border-lime-500/30 px-2 py-1 rounded-full">
+                        {post.category}
                       </span>
                     </div>
+                    <div className="p-5 flex flex-col flex-1">
+                      <h3 className="text-white font-semibold mb-2 group-hover:text-lime-400 transition-colors leading-snug flex-1">
+                        {post.title}
+                      </h3>
+                      {post.excerpt && (
+                        <p className="text-gray-400 text-sm line-clamp-2 mb-4">{post.excerpt}</p>
+                      )}
+                      <div className="flex items-center justify-between text-xs text-gray-500 border-t border-white/10 pt-3">
+                        <span className="flex items-center gap-1">
+                          <Clock size={12} /> {readTime(post.content)}
+                        </span>
+                        <span className="flex items-center gap-1 text-lime-400">
+                          Read more <ChevronRight size={12} />
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </Reveal>
             ))}
           </div>
         )}

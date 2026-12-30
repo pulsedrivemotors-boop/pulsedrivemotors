@@ -1,9 +1,11 @@
+import type { ComponentProps } from "react";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { parseVehicle, PRIVATE_VEHICLE_FIELDS } from "@/lib/publicVehicle";
 import InventoryClient from "@/components/InventoryClient";
 
 interface Props {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; [filter: string]: string | string[] | undefined }>;
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -28,14 +30,11 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export const dynamic = "force-dynamic"; // Всегда рендерить свежие данные при загрузке страницы
 
 export default async function InventoryPage({ searchParams }: Props) {
-  const { status } = await searchParams;
+  const filters = await searchParams;
+  const { status } = filters;
   const isSoldView = status === "sold";
 
-  type VehicleRow = Awaited<ReturnType<typeof prisma.vehicle.findMany>>[number];
-  let vehicles: Array<Omit<VehicleRow, "photos" | "features"> & {
-    photos: string[];
-    features: string[];
-  }> = [];
+  let vehicles: ComponentProps<typeof InventoryClient>["vehicles"] = [];
 
   try {
     const raw = await prisma.vehicle.findMany({
@@ -44,13 +43,10 @@ export default async function InventoryPage({ searchParams }: Props) {
         status: isSoldView ? "sold" : "available",
       },
       orderBy: { createdAt: "desc" },
+      omit: PRIVATE_VEHICLE_FIELDS,
     });
 
-    vehicles = raw.map(v => ({
-      ...v,
-      photos:   JSON.parse(v.photos   || "[]") as string[],
-      features: JSON.parse(v.features || "[]") as string[],
-    }));
+    vehicles = raw.map(parseVehicle);
   } catch (err) {
     console.error('[InventoryPage] DB query failed, rendering empty list:', err);
   }
@@ -76,7 +72,8 @@ export default async function InventoryPage({ searchParams }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
         />
       )}
-      <InventoryClient vehicles={vehicles} isSoldView={isSoldView} />
+      {/* The key makes menu links like ?type=SUV apply when the visitor is already on this page */}
+      <InventoryClient key={JSON.stringify(filters)} vehicles={vehicles} isSoldView={isSoldView} />
     </>
   );
 }

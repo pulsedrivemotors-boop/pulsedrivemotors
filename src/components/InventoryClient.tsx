@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { CATEGORIES, salePrice } from "@/lib/categories";
 import CategoryLinks from "@/components/CategoryLinks";
 import VehicleCard from "@/components/VehicleCard";
+import Reveal from "@/components/Reveal";
+import Sheet from "@/components/Sheet";
 import { SlidersHorizontal, X, Search, ChevronDown } from "lucide-react";
 
 interface Vehicle {
@@ -97,8 +99,10 @@ export default function InventoryClient({ vehicles, isSoldView }: Props) {
     maxMileage < MAX_MILEAGE,
   ].filter(Boolean).length;
 
-  // ── Filter panel (reused in desktop sidebar + mobile drawer) ──────────────
-  const FilterPanel = () => (
+  // ── Filter panel (reused in desktop sidebar + mobile sheet) ───────────────
+  // An element, not a component: a component defined here would be recreated on
+  // every change, and the search box would lose focus after each letter.
+  const filterPanel = (
     <div className="space-y-6">
 
       {/* Search */}
@@ -293,7 +297,7 @@ export default function InventoryClient({ vehicles, isSoldView }: Props) {
               <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
                 <SlidersHorizontal size={16} className="text-lime-500" /> Filters
               </h3>
-              <FilterPanel />
+              {filterPanel}
             </div>
           </aside>
 
@@ -302,7 +306,8 @@ export default function InventoryClient({ vehicles, isSoldView }: Props) {
             <div className="flex items-center justify-between mb-6 gap-3">
               {/* Mobile filter button */}
               <button
-                onClick={() => setFiltersOpen(o => !o)}
+                type="button"
+                onClick={() => setFiltersOpen(true)}
                 className="lg:hidden flex items-center gap-2 bg-gray-900 border border-white/20 text-gray-300 px-4 py-2 rounded-lg text-sm"
               >
                 <SlidersHorizontal size={16} />
@@ -330,12 +335,24 @@ export default function InventoryClient({ vehicles, isSoldView }: Props) {
               </div>
             </div>
 
-            {/* Mobile filter drawer */}
-            {filtersOpen && (
-              <div className="lg:hidden bg-gray-900 border border-white/10 rounded-xl p-5 mb-6">
-                <FilterPanel />
-              </div>
-            )}
+            {/* Mobile filter sheet */}
+            <Sheet
+              open={filtersOpen}
+              onClose={() => setFiltersOpen(false)}
+              title="Filters"
+              side="bottom"
+              footer={
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen(false)}
+                  className="w-full bg-lime-500 hover:bg-lime-400 text-black font-bold py-3 rounded-lg transition-colors"
+                >
+                  Show {filtered.length} {filtered.length === 1 ? "vehicle" : "vehicles"}
+                </button>
+              }
+            >
+              {filterPanel}
+            </Sheet>
 
             {/* Active filter chips */}
             {hasFilters && (
@@ -380,8 +397,10 @@ export default function InventoryClient({ vehicles, isSoldView }: Props) {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filtered.map(vehicle => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                {filtered.map((vehicle, i) => (
+                  <Reveal key={vehicle.id} step={i % 3} eager={i < 3} className="grid grid-cols-1">
+                    <VehicleCard vehicle={vehicle} eager={i < 3} />
+                  </Reveal>
                 ))}
               </div>
             )}

@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "30mb",
   },
   images: {
+    // Uploaded photos get a new file name each time, so a resized copy never goes stale
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    // The default may take half of the server's free disk
+    maximumDiskCacheSize: 1_000_000_000,
     dangerouslyAllowLocalIP: true,
     remotePatterns: [
       {
