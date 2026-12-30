@@ -15,6 +15,10 @@ export async function GET(
   { params }: { params: Promise<{ filename: string }> }
 ) {
   const { filename } = await params
+  // A plain photo name only: "../" (also sent as ..%2F) must never reach the disk
+  if (!/^[\w-]+\.(png|jpe?g|webp|gif)$/i.test(filename)) {
+    return new NextResponse('Not found', { status: 404 })
+  }
   const filePath = path.join(process.cwd(), 'public', 'uploads', 'vehicles', filename)
   try {
     const file = await readFile(filePath)

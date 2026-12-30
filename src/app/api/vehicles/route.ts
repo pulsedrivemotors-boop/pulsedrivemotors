@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { isPublicStatus } from '@/lib/vehicleStatus'
+import { parseVehicle, PRIVATE_VEHICLE_FIELDS } from '@/lib/publicVehicle'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl
@@ -16,6 +17,7 @@ export async function GET(request: NextRequest) {
   const status = isPublicStatus(requestedStatus) ? requestedStatus : 'available'
 
   const vehicles = await prisma.vehicle.findMany({
+    omit: PRIVATE_VEHICLE_FIELDS,
     where: {
       deletedAt: null,
       status,
@@ -36,11 +38,5 @@ export async function GET(request: NextRequest) {
     orderBy: { createdAt: 'desc' },
   })
 
-  const parsed = vehicles.map(v => ({
-    ...v,
-    photos: JSON.parse(v.photos || '[]'),
-    features: JSON.parse(v.features || '[]'),
-  }))
-
-  return NextResponse.json(parsed)
+  return NextResponse.json(vehicles.map(parseVehicle))
 }
